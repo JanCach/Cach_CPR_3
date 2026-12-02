@@ -1,12 +1,15 @@
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
 import accounts.BankAccount;
 import accounts.InterestPoint;
 import accounts.StudentAccount;
 import accounts.serialization.BankAccountSerialization;
 import accounts.serialization.BankAccountXmlJacksonSerializationService;
 import accounts.services.AccountService;
-
+import creditCards.CreditCardFactory;
 import currencies.CurrencyConverter;
 import people.Owner;
+import people.services.OwnerService;
 import transfers.AccountTransferService;
 import transfers.TransferService;
 
@@ -17,23 +20,38 @@ import static accounts.CreateAccount.LogAccountStart;
 import static accounts.CreateAccount.LogAccountStop;
 import static accounts.CreateAccount.TimeDate;
 
+@Singleton
 public class App {
 
+    @Inject
+    private OwnerService ownerService;
+
+    @Inject
+    private AccountService accountService;
+
+    @Inject
+    private TransferService transferService;
+
+    @Inject
+    private CreditCardFactory creditCardFactory;
+
+    @Inject
+    private CurrencyConverter currencyConverter;
+
+
+
     public void run() {
-        AccountService accountService = new AccountService();
 
-        TransferService transferService = new TransferService();
-        Owner owner = new Owner("Tomas", "Pesek");
+        Owner owner = this.ownerService.createOwner("Tomas", "Pesek");
 
-        List<BankAccount> accounts = new ArrayList<>();
+
 
         // Vytváření účtů pomocí TOVÁRNY (Factory Pattern)
         LogAccountStart();
         TimeDate();
         LogAccountStart();
 
-        BankAccount bankAccount = accountService.createCurrentAccount(owner, 1000, "CZK");
-        accounts.add(bankAccount);
+        BankAccount bankAccount = this.accountService.createCurrentAccount(owner, 1000, "CZK");
 
         TimeDate();
         LogAccountStop();
@@ -43,8 +61,7 @@ public class App {
         TimeDate();
         LogAccountStart();
 
-        BankAccount studentAccount = accountService.createStudentAccount(owner, 100,"CZK", "DELTA SŠIE");
-        accounts.add(studentAccount);
+        BankAccount studentAccount = this.accountService.createStudentAccount(owner, 100,"CZK", "DELTA SŠIE");
 
         TimeDate();
         LogAccountStop();
@@ -54,8 +71,7 @@ public class App {
         TimeDate();
         LogAccountStart();
 
-        BankAccount businessAccount = accountService.createBusinessAccount(owner, 100000, "CZK");
-        accounts.add(businessAccount);
+        BankAccount businessAccount = this.accountService.createBusinessAccount(owner, 100000, "CZK");
 
         TimeDate();
         LogAccountStop();
@@ -63,14 +79,14 @@ public class App {
 
 
         // Výpočet úroků pro účty implementující InterestPoint
-        for (BankAccount account : accounts) {
+        for (BankAccount account : this.accountService.getAccounts()) {
             if (account instanceof InterestPoint interestPoint) {
                 interestPoint.calculateInterest();
             }
         }
 
         // Výpis škol pro studenty
-        for (BankAccount account : accounts) {
+        for (BankAccount account : this.accountService.getAccounts()) {
             if (account instanceof StudentAccount overrideAccount) {
                 System.out.println("School: " + overrideAccount.getSchool());
             }
@@ -80,19 +96,19 @@ public class App {
         transferService.withdraw(bankAccount, 500);
         transferService.addToBalance(bankAccount, 300);
         System.out.println("Current Account Balance: " + bankAccount.getBalance() + " " + bankAccount.getCurrency());
-        System.out.println("To je " + CurrencyConverter.convert(bankAccount.getBalance(), bankAccount.getCurrency(), "EUR") + " EUR");
-        System.out.println("To je " + CurrencyConverter.convert(bankAccount.getBalance(), bankAccount.getCurrency(), "USD") + " USD");
+        System.out.println("To je " + this.currencyConverter.convert(bankAccount.getBalance(), bankAccount.getCurrency(), "EUR") + " EUR");
+        System.out.println("To je " + this.currencyConverter.convert(bankAccount.getBalance(), bankAccount.getCurrency(), "USD") + " USD");
 
         AccountTransferService accountTransferService = new AccountTransferService();
         accountTransferService.transfer(businessAccount, studentAccount, 10000);
 
         System.out.println("New Business Balance: " + businessAccount.getBalance() + " " + businessAccount.getCurrency());
-        System.out.println("To je " + CurrencyConverter.convert(businessAccount.getBalance(), businessAccount.getCurrency(), "EUR") + " EUR");
-        System.out.println("To je " + CurrencyConverter.convert(businessAccount.getBalance(), businessAccount.getCurrency(), "USD") + " USD");
+        System.out.println("To je " + this.currencyConverter.convert(businessAccount.getBalance(), businessAccount.getCurrency(), "EUR") + " EUR");
+        System.out.println("To je " + this.currencyConverter.convert(businessAccount.getBalance(), businessAccount.getCurrency(), "USD") + " USD");
 
         System.out.println("New Student Balance: " + studentAccount.getBalance() + " " + studentAccount.getCurrency());
-        System.out.println("To je " + CurrencyConverter.convert(studentAccount.getBalance(), studentAccount.getCurrency(), "EUR") + " EUR");
-        System.out.println("To je " + CurrencyConverter.convert(studentAccount.getBalance(), studentAccount.getCurrency(), "USD") + " USD");
+        System.out.println("To je " + this.currencyConverter.convert(studentAccount.getBalance(), studentAccount.getCurrency(), "EUR") + " EUR");
+        System.out.println("To je " + this.currencyConverter.convert(studentAccount.getBalance(), studentAccount.getCurrency(), "USD") + " USD");
 
 
         // --- SERIALIZACE POMOCÍ JACKSON XML ---
@@ -104,7 +120,7 @@ public class App {
         System.out.println("Single Account XML:\n" + singleAccountXml);
 
         // Serializace všech účtů v seznamu
-        String allAccountsXml = jacksonSerializationService.serializeAll(accounts);
+        String allAccountsXml = jacksonSerializationService.serializeAll(this.accountService.getAccounts());
         System.out.println("All Accounts XML:\n" + allAccountsXml);
         System.out.println("--- KONEC SERIALIZACE ---");
     }

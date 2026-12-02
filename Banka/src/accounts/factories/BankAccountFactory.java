@@ -8,12 +8,17 @@ import people.Owner;
 
 import java.util.UUID;
 
+import com.google.inject.Inject;
+
 public class BankAccountFactory {
 
     private static final String BANK_CODE = "0800";
 
-    private Notifier notifier = new EmailNotifier();
-    private AccountNumberGenerator accountNumberGenerator = new AccountNumberGenerator(BANK_CODE);
+    @Inject
+    private Notifier notifier;
+
+    @Inject
+    private AccountNumberGenerator accountNumberGenerator;
 
 
 

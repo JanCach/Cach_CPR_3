@@ -6,8 +6,11 @@ import people.Owner;
 
 import java.util.List;
 
+import com.google.inject.Inject;
+
 public class AccountLoggingService implements IAccountService {
 
+    @Inject
     IAccountService service;
 
     public AccountLoggingService(IAccountService service) {

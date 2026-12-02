@@ -8,13 +8,9 @@ public class AccountNumberGenerator {
 
     private static final int[] WEIGHTS = {6, 3, 7, 9, 10, 5, 8, 4, 2, 1};
 
-    private final String bankCode;
+    private final String bankCode = "0800";
     private final Random random = new Random();
     private final Set<String> issuedNumbers = new HashSet<>();
-
-    public AccountNumberGenerator(String bankCode) {
-        this.bankCode = bankCode;
-    }
 
     public String generate() {
         String number;

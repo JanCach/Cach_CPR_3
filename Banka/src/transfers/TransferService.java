@@ -5,12 +5,17 @@ import accounts.StudentAccount;
 import notifiers.ConsoleNotifier;
 import notifiers.Notifier;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+
+@Singleton
 public class TransferService {
 
     private static final float BUSINESS_ACCOUNT_SUB_FEE = 0.1f;
     private static final float STUDENT_ACCOUNT_LIMIT = -5000;
 
-    Notifier notifier = new ConsoleNotifier();
+    @Inject
+    Notifier notifier;
 
     public void withdraw(Withdraw withdrawObject, double amount) {
 

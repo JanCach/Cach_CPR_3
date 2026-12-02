@@ -7,11 +7,16 @@ import people.Owner;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.google.inject.Inject;
+import com.google.inject.Singleton;
+
+@Singleton
 public class AccountService implements IAccountService {
 
     List<BankAccount> accounts = new ArrayList<>();
 
-    BankAccountFactory accountFactory = new BankAccountFactory();
+    @Inject
+    BankAccountFactory accountFactory;
 
     public BankAccount createCurrentAccount(Owner owner, double balance, String currency) {
         BankAccount bankAccount = accountFactory.createCurrentAccount(owner, balance, currency);
